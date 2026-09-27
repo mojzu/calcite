@@ -1140,6 +1140,9 @@ function hideInfoPopup(): void { hidePopup('info-popup') }
 // ── Main ──────────────────────────────────────────────────────────────────────
 
 async function main(): Promise<void> {
+  // Key sets only touch the page and storage, so they work while Numbat loads
+  setupKeysets()
+
   const initMsg = document.createElement('div')
   initMsg.className = 'entry init-msg'
   initMsg.textContent = 'Loading…'
@@ -1322,7 +1325,6 @@ async function main(): Promise<void> {
     insertIntoInput(btn.dataset['insert'] ?? '')
   }
   document.getElementById('keys')!.addEventListener('click', handleShortcutClick)
-  setupKeysets()
 
   // New session button (in tab bar)
   document.getElementById('new-session-btn')!.addEventListener('click', () => startNewSession())

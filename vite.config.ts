@@ -1,6 +1,5 @@
 import { defineConfig } from 'vite'
 import wasm from 'vite-plugin-wasm'
-import topLevelAwait from 'vite-plugin-top-level-await'
 import { VitePWA } from 'vite-plugin-pwa'
 import tailwindcss from '@tailwindcss/vite'
 import { resolve } from 'path'
@@ -12,7 +11,6 @@ export default defineConfig({
   plugins: [
     tailwindcss(),
     wasm(),
-    topLevelAwait(),
     VitePWA({
       registerType: 'prompt',
       manifest: {
