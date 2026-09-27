@@ -1,0 +1,408 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-09-27T14:18:06+00:00",
+  "title": "Design System: Calcite",
+  "extensions": {
+    "colorMeta": {
+      "sandstone-amber": {
+        "role": "primary",
+        "displayName": "Sandstone Amber",
+        "canonical": "oklch(55% 0.11 68)",
+        "tonalRamp": [
+          "oklch(15% 0.11 68)",
+          "oklch(25% 0.11 68)",
+          "oklch(38% 0.11 68)",
+          "oklch(50% 0.11 68)",
+          "oklch(62% 0.11 68)",
+          "oklch(74% 0.11 68)",
+          "oklch(85% 0.11 68)",
+          "oklch(95% 0.11 68)"
+        ]
+      },
+      "lit-amber": {
+        "role": "primary",
+        "displayName": "Lit Amber (dark)",
+        "canonical": "oklch(72% 0.12 72)",
+        "tonalRamp": [
+          "oklch(15% 0.12 72)",
+          "oklch(25% 0.12 72)",
+          "oklch(38% 0.12 72)",
+          "oklch(50% 0.12 72)",
+          "oklch(62% 0.12 72)",
+          "oklch(74% 0.12 72)",
+          "oklch(85% 0.12 72)",
+          "oklch(95% 0.12 72)"
+        ]
+      },
+      "amber-wash": {
+        "role": "primary",
+        "displayName": "Amber Wash",
+        "canonical": "oklch(55% 0.11 68 / 0.10)",
+        "tonalRamp": [
+          "oklch(15% 0.11 68)",
+          "oklch(25% 0.11 68)",
+          "oklch(38% 0.11 68)",
+          "oklch(50% 0.11 68)",
+          "oklch(62% 0.11 68)",
+          "oklch(74% 0.11 68)",
+          "oklch(85% 0.11 68)",
+          "oklch(95% 0.11 68)"
+        ]
+      },
+      "limestone": {
+        "role": "neutral",
+        "displayName": "Limestone",
+        "canonical": "oklch(97% 0.015 80)",
+        "tonalRamp": [
+          "oklch(15% 0.015 80)",
+          "oklch(25% 0.015 80)",
+          "oklch(38% 0.015 80)",
+          "oklch(50% 0.015 80)",
+          "oklch(62% 0.015 80)",
+          "oklch(74% 0.015 80)",
+          "oklch(85% 0.015 80)",
+          "oklch(95% 0.015 80)"
+        ]
+      },
+      "limestone-well": {
+        "role": "neutral",
+        "displayName": "Limestone Well",
+        "canonical": "oklch(93.5% 0.018 78)",
+        "tonalRamp": [
+          "oklch(15% 0.018 78)",
+          "oklch(25% 0.018 78)",
+          "oklch(38% 0.018 78)",
+          "oklch(50% 0.018 78)",
+          "oklch(62% 0.018 78)",
+          "oklch(74% 0.018 78)",
+          "oklch(85% 0.018 78)",
+          "oklch(95% 0.018 78)"
+        ]
+      },
+      "granite": {
+        "role": "neutral",
+        "displayName": "Granite (dark)",
+        "canonical": "oklch(18% 0.015 68)",
+        "tonalRamp": [
+          "oklch(15% 0.015 68)",
+          "oklch(25% 0.015 68)",
+          "oklch(38% 0.015 68)",
+          "oklch(50% 0.015 68)",
+          "oklch(62% 0.015 68)",
+          "oklch(74% 0.015 68)",
+          "oklch(85% 0.015 68)",
+          "oklch(95% 0.015 68)"
+        ]
+      },
+      "granite-well": {
+        "role": "neutral",
+        "displayName": "Granite Well (dark)",
+        "canonical": "oklch(23% 0.016 68)",
+        "tonalRamp": [
+          "oklch(15% 0.016 68)",
+          "oklch(25% 0.016 68)",
+          "oklch(38% 0.016 68)",
+          "oklch(50% 0.016 68)",
+          "oklch(62% 0.016 68)",
+          "oklch(74% 0.016 68)",
+          "oklch(85% 0.016 68)",
+          "oklch(95% 0.016 68)"
+        ]
+      },
+      "graphite-ink": {
+        "role": "neutral",
+        "displayName": "Graphite Ink",
+        "canonical": "oklch(19% 0.015 70)",
+        "tonalRamp": [
+          "oklch(15% 0.015 70)",
+          "oklch(25% 0.015 70)",
+          "oklch(38% 0.015 70)",
+          "oklch(50% 0.015 70)",
+          "oklch(62% 0.015 70)",
+          "oklch(74% 0.015 70)",
+          "oklch(85% 0.015 70)",
+          "oklch(95% 0.015 70)"
+        ]
+      },
+      "granite-ink": {
+        "role": "neutral",
+        "displayName": "Granite Ink (dark)",
+        "canonical": "oklch(89% 0.015 76)",
+        "tonalRamp": [
+          "oklch(15% 0.015 76)",
+          "oklch(25% 0.015 76)",
+          "oklch(38% 0.015 76)",
+          "oklch(50% 0.015 76)",
+          "oklch(62% 0.015 76)",
+          "oklch(74% 0.015 76)",
+          "oklch(85% 0.015 76)",
+          "oklch(95% 0.015 76)"
+        ]
+      },
+      "result-ink": {
+        "role": "neutral",
+        "displayName": "Result Ink",
+        "canonical": "oklch(16% 0.015 70)",
+        "tonalRamp": [
+          "oklch(15% 0.015 70)",
+          "oklch(25% 0.015 70)",
+          "oklch(38% 0.015 70)",
+          "oklch(50% 0.015 70)",
+          "oklch(62% 0.015 70)",
+          "oklch(74% 0.015 70)",
+          "oklch(85% 0.015 70)",
+          "oklch(95% 0.015 70)"
+        ]
+      },
+      "weathered-slate": {
+        "role": "neutral",
+        "displayName": "Weathered Slate",
+        "canonical": "oklch(46% 0.015 72)",
+        "tonalRamp": [
+          "oklch(15% 0.015 72)",
+          "oklch(25% 0.015 72)",
+          "oklch(38% 0.015 72)",
+          "oklch(50% 0.015 72)",
+          "oklch(62% 0.015 72)",
+          "oklch(74% 0.015 72)",
+          "oklch(85% 0.015 72)",
+          "oklch(95% 0.015 72)"
+        ]
+      },
+      "query-slate": {
+        "role": "neutral",
+        "displayName": "Query Slate",
+        "canonical": "oklch(52% 0.014 74)",
+        "tonalRamp": [
+          "oklch(15% 0.014 74)",
+          "oklch(25% 0.014 74)",
+          "oklch(38% 0.014 74)",
+          "oklch(50% 0.014 74)",
+          "oklch(62% 0.014 74)",
+          "oklch(74% 0.014 74)",
+          "oklch(85% 0.014 74)",
+          "oklch(95% 0.014 74)"
+        ]
+      },
+      "dust": {
+        "role": "neutral",
+        "displayName": "Dust",
+        "canonical": "oklch(52% 0.012 74)",
+        "tonalRamp": [
+          "oklch(15% 0.012 74)",
+          "oklch(25% 0.012 74)",
+          "oklch(38% 0.012 74)",
+          "oklch(50% 0.012 74)",
+          "oklch(62% 0.012 74)",
+          "oklch(74% 0.012 74)",
+          "oklch(85% 0.012 74)",
+          "oklch(95% 0.012 74)"
+        ]
+      },
+      "chalk-line": {
+        "role": "neutral",
+        "displayName": "Chalk Line",
+        "canonical": "oklch(87% 0.018 78)",
+        "tonalRamp": [
+          "oklch(15% 0.018 78)",
+          "oklch(25% 0.018 78)",
+          "oklch(38% 0.018 78)",
+          "oklch(50% 0.018 78)",
+          "oklch(62% 0.018 78)",
+          "oklch(74% 0.018 78)",
+          "oklch(85% 0.018 78)",
+          "oklch(95% 0.018 78)"
+        ]
+      },
+      "iron-oxide": {
+        "role": "error",
+        "displayName": "Iron Oxide",
+        "canonical": "oklch(50% 0.19 25)",
+        "tonalRamp": [
+          "oklch(15% 0.19 25)",
+          "oklch(25% 0.19 25)",
+          "oklch(38% 0.19 25)",
+          "oklch(50% 0.19 25)",
+          "oklch(62% 0.19 25)",
+          "oklch(74% 0.19 25)",
+          "oklch(85% 0.19 25)",
+          "oklch(95% 0.19 25)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "result": {
+        "displayName": "Result",
+        "purpose": "Result values in the history; the most important text on screen."
+      },
+      "input": {
+        "displayName": "Input",
+        "purpose": "The expression field."
+      },
+      "query": {
+        "displayName": "Query",
+        "purpose": "Past expressions in the history."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Wordmark and dialog titles."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Dialog and panel text."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Tabs, sidebar links and chrome."
+      },
+      "micro": {
+        "displayName": "Micro",
+        "purpose": "Smallest captions."
+      }
+    },
+    "shadows": [
+      {
+        "name": "dialog",
+        "value": "0 8px 32px oklch(0 0 0 / 0.20)",
+        "purpose": "Popups only; the page itself is flat."
+      }
+    ],
+    "motion": [
+      {
+        "name": "state",
+        "value": "0.1s",
+        "purpose": "Colour and border changes on hover and press."
+      },
+      {
+        "name": "field",
+        "value": "0.15s",
+        "purpose": "Input focus border, calculate button fill."
+      },
+      {
+        "name": "dialog",
+        "value": "0.15s ease",
+        "purpose": "Dialog fade and scale from 0.97."
+      },
+      {
+        "name": "layout",
+        "value": "0.2s ease",
+        "purpose": "Sidebar collapse and overlay."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "mobile",
+        "value": "680px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Calculate Button",
+      "kind": "button",
+      "refersTo": "button-calculate",
+      "description": "The only filled button at rest; submits the expression.",
+      "html": "<button class=\"ds-btn-calc\" type=\"button\" aria-label=\"Calculate\">↵</button>",
+      "css": ".ds-btn-calc{background:var(--accent,oklch(55% 0.11 68));color:var(--accent-text,oklch(98% 0.008 80));border:none;border-radius:4px;padding:8px 12px;font-family:Geologica,system-ui,sans-serif;font-size:1rem;cursor:pointer;transition:background .15s}.ds-btn-calc:hover{background:var(--accent-hover,oklch(49% 0.11 68))}.ds-btn-calc:active{background:var(--accent-active,oklch(43% 0.10 68))}.ds-btn-calc:focus-visible{outline:2px solid var(--accent,oklch(55% 0.11 68));outline-offset:2px}"
+    },
+    {
+      "name": "Shortcut Key",
+      "kind": "button",
+      "refersTo": "shortcut-key",
+      "description": "Tap-to-insert key for symbols and functions.",
+      "html": "<button class=\"ds-key\" type=\"button\">sqrt</button>",
+      "css": ".ds-key{font-family:'Geist Mono',Consolas,monospace;background:var(--bg-input,oklch(93.5% 0.018 78));color:var(--text-muted,oklch(46% 0.015 72));border:1px solid var(--border,oklch(87% 0.018 78));border-radius:4px;padding:4px 12px;font-size:.75rem;cursor:pointer;transition:background .1s,color .1s,border-color .1s}.ds-key:hover{color:var(--text,oklch(19% 0.015 70));border-color:var(--accent,oklch(55% 0.11 68))}.ds-key:active{background:var(--accent,oklch(55% 0.11 68));color:var(--accent-text,oklch(98% 0.008 80))}.ds-key:focus-visible{outline:2px solid var(--accent,oklch(55% 0.11 68));outline-offset:2px}"
+    },
+    {
+      "name": "Keyword Key",
+      "kind": "button",
+      "refersTo": "shortcut-key-keyword",
+      "description": "Shortcut for Numbat keywords such as let and to.",
+      "html": "<button class=\"ds-key-kw\" type=\"button\">to</button>",
+      "css": ".ds-key-kw{font-family:'Geist Mono',Consolas,monospace;background:var(--bg-input,oklch(93.5% 0.018 78));color:var(--accent-hover,oklch(49% 0.11 68));border:1px solid var(--accent-faint,oklch(55% 0.11 68 / .1));border-radius:4px;padding:4px 12px;font-size:.75rem;cursor:pointer;transition:background .1s,border-color .1s}.ds-key-kw:hover{background:var(--accent-faint,oklch(55% 0.11 68 / .1));border-color:var(--accent,oklch(55% 0.11 68))}"
+    },
+    {
+      "name": "Expression Input",
+      "kind": "input",
+      "refersTo": "expression-input",
+      "description": "The mono expression field.",
+      "html": "<input class=\"ds-input\" type=\"text\" placeholder=\"e.g. 1 km/h to m/s\" aria-label=\"Expression\">",
+      "css": ".ds-input{background:var(--bg-input,oklch(93.5% 0.018 78));color:var(--text,oklch(19% 0.015 70));border:1px solid var(--input-border,oklch(82% 0.020 76));border-radius:4px;padding:8px 12px;font-family:'Geist Mono',Consolas,monospace;font-size:1rem;outline:none;transition:border-color .15s;width:320px}.ds-input:focus{border-color:var(--accent,oklch(55% 0.11 68))}.ds-input::placeholder{color:var(--placeholder,oklch(51% 0.015 74));font-family:Geologica,system-ui,sans-serif}"
+    },
+    {
+      "name": "Session Tabs",
+      "kind": "nav",
+      "refersTo": "session-tab",
+      "description": "Named sessions; active fills amber, saved ones are amber-tinted.",
+      "html": "<div class=\"ds-tabs\"><span class=\"ds-tab ds-tab-active\">Session 1</span><span class=\"ds-tab ds-tab-named\">Travel</span><span class=\"ds-tab\">Session 3</span></div>",
+      "css": ".ds-tabs{display:flex;gap:8px}.ds-tab{padding:4px 8px 4px 12px;border:1px solid var(--border,oklch(87% 0.018 78));border-radius:4px;background:var(--bg-input,oklch(93.5% 0.018 78));font-family:Geologica,system-ui,sans-serif;font-size:.75rem;font-weight:500;color:var(--text-muted,oklch(46% 0.015 72));cursor:pointer;transition:border-color .1s,background .1s}.ds-tab:hover{border-color:var(--accent,oklch(55% 0.11 68))}.ds-tab-active{background:var(--accent,oklch(55% 0.11 68));border-color:var(--accent,oklch(55% 0.11 68));color:var(--accent-text,oklch(98% 0.008 80))}.ds-tab-named{background:var(--accent-faint,oklch(55% 0.11 68 / .1));border-color:var(--accent,oklch(55% 0.11 68));color:var(--accent,oklch(55% 0.11 68))}"
+    },
+    {
+      "name": "History Entry",
+      "kind": "custom",
+      "description": "A query and its Numbat-formatted result.",
+      "html": "<div class=\"ds-entry\"><div class=\"ds-q\">1 km/h to m/s</div><div class=\"ds-r\"><b>0.277778</b> <span class=\"ds-u\">m/s</span></div></div>",
+      "css": ".ds-entry{display:flex;flex-direction:column;gap:.2rem;font-family:'Geist Mono',Consolas,monospace}.ds-q{color:var(--query-color,oklch(52% 0.014 74));font-size:.875rem;cursor:pointer}.ds-q:hover{color:var(--text,oklch(19% 0.015 70))}.ds-q::before{content:'> ';color:var(--accent,oklch(55% 0.11 68))}.ds-r{padding-left:20px;font-variant-numeric:tabular-nums;color:var(--text,oklch(19% 0.015 70))}.ds-r b{font-weight:600;color:var(--result-bold,oklch(16% 0.015 70))}.ds-u{color:var(--accent,oklch(55% 0.11 68))}"
+    },
+    {
+      "name": "Dialog",
+      "kind": "card",
+      "refersTo": "popup",
+      "description": "Centred popup; the only element with a shadow.",
+      "html": "<div class=\"ds-dialog\"><div class=\"ds-dialog-h\"><h3>About Calcite</h3><button aria-label=\"Close\">×</button></div><p>Calcite is a calculator built on Numbat.</p></div>",
+      "css": ".ds-dialog{background:var(--bg,oklch(97% 0.015 80));border:1px solid var(--border,oklch(87% 0.018 78));border-radius:8px;width:min(420px,100%);box-shadow:0 8px 32px oklch(0 0 0 / .2);font-family:Geologica,system-ui,sans-serif;font-size:.875rem;color:var(--text,oklch(19% 0.015 70))}.ds-dialog-h{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--border,oklch(87% 0.018 78))}.ds-dialog-h h3{font-size:1rem;font-weight:600;margin:0}.ds-dialog-h button{background:none;border:none;color:var(--text-dim,oklch(64% 0.012 74));font-size:1rem;cursor:pointer}.ds-dialog-h button:hover{color:var(--accent,oklch(55% 0.11 68))}.ds-dialog p{padding:16px;margin:0}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Limestone Notebook",
+    "overview": "Calcite is a calculation notebook laid on warm stone. The history reads like pages written by hand: each query a quiet slate line led by an amber `>`, each result set beneath it in heavier ink. Surfaces are limestone and linen in light mode and deep warm granite in dark; the only colour with a voice is a sandstone amber, used the way a notebook uses its one coloured ink.\n\nThe system is flat, hairline-bordered and dense in the manner of a well-kept notebook rather than a dashboard: one column of work, a tools margin to the right, and the controls gathered at the foot of the page where the pen is. Both themes are first-class and follow `prefers-color-scheme`; neither is derived as an afterthought.\n\nIt rejects the generic SaaS look: no blue accents, no purple gradients, no neon glow on dark, no layouts built from cards.",
+    "keyCharacteristics": [
+      "Warm neutrals tinted towards hue 68–80 in every surface, text and border.",
+      "One amber accent carrying units, keywords, focus, the active session and the calculate action.",
+      "Monospace for everything the user types or Numbat returns; Geologica for chrome.",
+      "Flat surfaces separated by 1px lines; the only shadow belongs to dialogs.",
+      "Small, square-shouldered corners (4px), rising to 8px only on dialogs."
+    ],
+    "rules": [
+      {
+        "name": "The One Ink Rule",
+        "body": "Amber is the only chromatic colour outside errors. A second accent hue is never introduced; new emphasis uses weight, ink depth or the amber wash.",
+        "section": "colors"
+      },
+      {
+        "name": "The Warm Neutral Rule",
+        "body": "No neutral is pure grey. Every surface, text and line colour carries chroma 0.010–0.020 towards hue 68–80.",
+        "section": "colors"
+      },
+      {
+        "name": "The Mono Is The Work Rule",
+        "body": "Anything the user types or Numbat returns is set in Geist Mono; anything that frames it is set in Geologica.",
+        "section": "typography"
+      },
+      {
+        "name": "The Fixed Scale Rule",
+        "body": "App UI uses the fixed rem scale (0.6875, 0.75, 0.875, 1rem); no fluid type.",
+        "section": "typography"
+      },
+      {
+        "name": "The Paper Stays Flat Rule",
+        "body": "Nothing on the page itself casts a shadow. Elevation means a dialog.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** keep every neutral warm (hue 68–80, chroma 0.010–0.020).",
+      "**Do** use Sandstone Amber for the one thing that must be seen: the active state, the primary action or a unit in a result.",
+      "**Do** set what the user types and what Numbat returns in Geist Mono.",
+      "**Do** design light and dark together; each token has a value in both.",
+      "**Do** keep transitions short (100–250ms) and honour `prefers-reduced-motion`.",
+      "**Do** hold every piece of text, placeholders included, at 4.5:1 in both themes; `text-faint` is for disabled controls only."
+    ],
+    "donts": [
+      "**Don't** use blue accents, purple gradients or neon glows on dark.",
+      "**Don't** wrap content in cards or add shadows to anything but a dialog.",
+      "**Don't** introduce a second accent hue or pure greys.",
+      "**Don't** use a radius larger than 8px."
+    ]
+  }
+}

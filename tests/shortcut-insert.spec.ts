@@ -22,6 +22,7 @@ test.describe('shortcut button insertion', () => {
     // Type directly so the input has a value, then click elsewhere to lose focus
     await input.fill('100')
     await page.click('#output')  // defocus input
+    await page.click('#keyset-tab-operators')
     await page.click('[data-insert=" to "]')
     await expect(input).toHaveValue('100 to ')
   })
@@ -38,6 +39,7 @@ test.describe('shortcut button insertion', () => {
     const input = page.locator('#input')
     await input.fill('100')
     await page.click('#output')  // defocus input
+    await page.click('#keyset-tab-operators')
     await page.click('[data-insert=" + "]')
     await expect(input).toHaveValue('100 + ')
   })
@@ -47,7 +49,9 @@ test.describe('shortcut button insertion', () => {
     await page.click('[data-insert="1"]')
     await page.click('[data-insert="0"]')
     await page.click('[data-insert="0"]')
+    await page.click('#keyset-tab-operators')
     await page.click('[data-insert=" + "]')
+    await page.click('#keyset-tab-numbers')
     await page.click('[data-insert="2"]')
     await page.click('[data-insert="0"]')
     await expect(input).toHaveValue('100 + 20')
@@ -78,5 +82,38 @@ test.describe('shortcut button insertion', () => {
     await page.waitForSelector('#units-popup.visible')
     await page.click('#units-popup .unit-chip[title="metre"]')
     await expect(input).toHaveValue('9.81m')
+  })
+})
+
+test.describe('key sets', () => {
+  test('starts on numbers with the other sets hidden', async ({ page }) => {
+    await expect(page.locator('#keyset-numbers')).toBeVisible()
+    await expect(page.locator('#keyset-hex')).toBeHidden()
+    await expect(page.locator('#keyset-tab-numbers')).toHaveAttribute('aria-selected', 'true')
+  })
+
+  test('switches set with a click and with arrow keys', async ({ page }) => {
+    await page.click('#keyset-tab-functions')
+    await expect(page.locator('#keyset-functions')).toBeVisible()
+    await expect(page.locator('#keyset-numbers')).toBeHidden()
+    await page.keyboard.press('ArrowRight')
+    await expect(page.locator('#keyset-hex')).toBeVisible()
+    await expect(page.locator('#keyset-tab-hex')).toBeFocused()
+  })
+
+  test('remembers the chosen set after a reload', async ({ page }) => {
+    await page.click('#keyset-tab-operators')
+    await page.reload()
+    await expect(page.locator('#keyset-operators')).toBeVisible()
+  })
+
+  test('each set is a single tab stop with arrow keys between keys', async ({ page }) => {
+    const keys = page.locator('#keyset-numbers .shortcut')
+    await expect(keys.nth(0)).toHaveAttribute('tabindex', '0')
+    await expect(keys.nth(1)).toHaveAttribute('tabindex', '-1')
+    await keys.nth(0).focus()
+    await page.keyboard.press('ArrowRight')
+    await expect(keys.nth(1)).toBeFocused()
+    await expect(keys.nth(1)).toHaveAttribute('tabindex', '0')
   })
 })

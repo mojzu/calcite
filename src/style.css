@@ -25,8 +25,8 @@
   --bg:               oklch(97% 0.015 80);
   --bg-input:         oklch(93.5% 0.018 78);
   --text:             oklch(19% 0.015 70);
-  --text-muted:       oklch(50% 0.015 72);
-  --text-dim:         oklch(64% 0.012 74);
+  --text-muted:       oklch(46% 0.015 72);
+  --text-dim:         oklch(52% 0.012 74);
   --text-faint:       oklch(78% 0.010 74);
   --border:           oklch(87% 0.018 78);
   --border-subtle:    oklch(92.5% 0.013 79);
@@ -40,7 +40,7 @@
   --error-color:      oklch(50% 0.19 25);
   --error-bg:         oklch(50% 0.19 25 / 0.08);
   --input-border:     oklch(82% 0.020 76);
-  --placeholder:      oklch(73% 0.015 74);
+  --placeholder:      oklch(51% 0.015 74);
   --accent-text:      oklch(98% 0.008 80);
   --error-text:       oklch(98% 0.008 25);
   --overlay-bg:       oklch(0 0 0 / 0.40);
@@ -53,8 +53,8 @@
     --bg:               oklch(18% 0.015 68);
     --bg-input:         oklch(23% 0.016 68);
     --text:             oklch(89% 0.015 76);
-    --text-muted:       oklch(65% 0.014 73);
-    --text-dim:         oklch(50% 0.012 72);
+    --text-muted:       oklch(70% 0.014 73);
+    --text-dim:         oklch(62% 0.012 72);
     --text-faint:       oklch(36% 0.010 70);
     --border:           oklch(29% 0.015 68);
     --border-subtle:    oklch(23% 0.012 68);
@@ -68,7 +68,7 @@
     --error-color:      oklch(65% 0.19 25);
     --error-bg:         oklch(65% 0.19 25 / 0.10);
     --input-border:     oklch(33% 0.015 68);
-    --placeholder:      oklch(43% 0.012 70);
+    --placeholder:      oklch(62% 0.012 70);
     --accent-text:      oklch(17% 0.014 68);
   }
 }
@@ -206,7 +206,7 @@ body {
 }
 
 .result .numbat-dimmed {
-  color: var(--text-faint);
+  color: var(--text-dim);
 }
 
 .entry.error .result {
@@ -303,7 +303,7 @@ body {
 .tab-close {
   background: none;
   border: none;
-  color: var(--text-faint);
+  color: var(--text-dim);
   cursor: pointer;
   font-size: var(--text-ui);
   line-height: 1;
@@ -319,7 +319,7 @@ body {
 }
 
 .tab.active .tab-close {
-  color: color-mix(in oklch, var(--accent-text) 60%, var(--accent));
+  color: color-mix(in oklch, var(--accent-text) 85%, var(--accent));
 }
 
 .tab.active .tab-close:hover {
@@ -377,23 +377,8 @@ body {
 
 /* ── Numpad & shortcut buttons ─────────────────────────────────────────────── */
 
-#numpad {
-  display: flex;
-  gap: var(--sp-2);
-  padding: var(--sp-3) var(--sp-6) var(--sp-2) 1rem;
-  margin: 0 calc(-1 * var(--sp-6)) 0 -1rem;
-  overflow-x: auto;
-  flex-shrink: 0;
-  scrollbar-width: none;
-  mask-image: linear-gradient(to right, transparent, black var(--sp-4), black calc(100% - var(--sp-6)), transparent);
-}
-
-#numpad::-webkit-scrollbar {
-  display: none;
-}
-
 .shortcut-hex {
-  color: var(--accent);
+  color: var(--accent-hover);
   border-color: var(--accent-faint);
 }
 
@@ -403,19 +388,65 @@ body {
   color: var(--accent);
 }
 
+/* ── Key sets ──────────────────────────────────────────────────────────────── */
+
 #shortcuts {
   display: flex;
+  align-items: center;
   gap: var(--sp-2);
-  padding: var(--sp-1) var(--sp-6) var(--sp-3) 1rem;
-  margin: 0 calc(-1 * var(--sp-6)) 0 -1rem;
-  overflow-x: auto;
+  padding: var(--sp-3) 0 var(--sp-2);
   flex-shrink: 0;
-  scrollbar-width: none;
-  mask-image: linear-gradient(to right, transparent, black var(--sp-4), black calc(100% - var(--sp-6)), transparent);
 }
 
-#shortcuts::-webkit-scrollbar {
+#keyset-tabs {
+  display: flex;
+  gap: var(--sp-4);
+  margin-right: auto;
+}
+
+.keyset-tab {
+  min-width: 1.5rem;
+  background: none;
+  border: none;
+  padding: var(--sp-1) 0;
+  font-family: var(--font-ui);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--text-muted);
+  cursor: pointer;
+  text-decoration: underline 2px transparent;
+  text-underline-offset: 0.4em;
+  transition: color 0.1s, text-decoration-color 0.1s;
+}
+
+.keyset-tab:hover {
+  color: var(--text);
+}
+
+.keyset-tab[aria-selected="true"] {
+  color: var(--text);
+  text-decoration-color: var(--accent);
+}
+
+#keys {
+  flex-shrink: 0;
+}
+
+.keyset {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+
+.keyset[hidden] {
   display: none;
+}
+
+.keyset .shortcut {
+  min-width: 2.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .shortcut {
@@ -443,7 +474,7 @@ body {
 }
 
 .shortcut-keyword {
-  color: var(--accent);
+  color: var(--accent-hover);
   border-color: var(--accent-faint);
 }
 
@@ -496,12 +527,14 @@ body {
 
 #form {
   flex: 1;
+  min-width: 0;
   display: flex;
   gap: 0.5rem;
 }
 
 #input {
   flex-grow: 1;
+  min-width: 0;
   background: var(--bg-input);
   color: var(--text);
   border: 1px solid var(--input-border);
@@ -705,14 +738,6 @@ aside#variables.collapsed {
   cursor: pointer;
   padding: 0;
   text-align: left;
-}
-
-.shortcut-divider {
-  width: 1px;
-  background: var(--border);
-  align-self: stretch;
-  margin: 0.15rem 0.1rem;
-  flex-shrink: 0;
 }
 
 #clear-btn,
@@ -1107,7 +1132,7 @@ aside#variables.collapsed {
 
 .no-vars {
   font-size: var(--text-sm);
-  color: var(--text-faint);
+  color: var(--text-dim);
   font-style: italic;
 }
 
@@ -1362,13 +1387,6 @@ aside#variables.collapsed {
   #main {
     padding-right: var(--sp-4);
   }
-
-  #numpad,
-  #shortcuts {
-    padding-right: var(--sp-4);
-    margin-right: calc(-1 * var(--sp-4));
-    mask-image: linear-gradient(to right, transparent, black var(--sp-4), black calc(100% - var(--sp-4)), transparent);
-  }
 }
 
 /* ── Mobile ────────────────────────────────────────────────────────────────── */
@@ -1385,14 +1403,6 @@ aside#variables.collapsed {
   }
 
   /* Tighten vertical rhythm on the bottom UI rows to maximise output space */
-  #shortcuts {
-    padding-top: 0;
-    padding-bottom: var(--sp-1);
-    padding-right: 1rem;
-    margin-right: -1rem;
-    mask-image: linear-gradient(to right, transparent, black var(--sp-4), black calc(100% - var(--sp-4)), transparent);
-  }
-
   #input-row {
     padding-top: var(--sp-1);
     padding-bottom: var(--sp-1);
@@ -1422,34 +1432,70 @@ aside#variables.collapsed {
     outline: none;
   }
 
-  /* Numpad: single row of all 10 digits */
-  #numpad {
-    display: grid;
-    grid-template-columns: repeat(10, 1fr);
-    gap: var(--sp-1);
-    overflow-x: visible;
-    mask-image: none;
+  /* Key sets: a fixed two-row grid of thumb-sized keys, so switching sets
+     never moves the input */
+  #shortcuts {
     padding: var(--sp-1) 0;
-    margin: 0;
   }
 
-  /* Divider and hex digits hidden on mobile — numbers only */
-  #numpad .shortcut-divider,
-  #numpad .shortcut-hex {
-    display: none;
+  #keyset-tabs {
+    gap: var(--sp-3);
   }
 
-  #numpad .shortcut {
-    min-height: 2.25rem;
-    padding-left: var(--sp-1);
-    padding-right: var(--sp-1);
-    justify-content: center;
-  }
-
-  #shortcuts .shortcut,
+  .keyset-tab,
   #shortcuts #clear-btn,
   #shortcuts #reset-btn {
     min-height: 2.25rem;
+  }
+
+  .keyset {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    grid-auto-rows: 2.75rem;
+    gap: var(--sp-1);
+    min-height: calc(5.5rem + var(--sp-1));
+  }
+
+  .keyset[data-set="operators"] {
+    grid-template-columns: repeat(7, 1fr);
+  }
+
+  .keyset[data-set="hex"] {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .keyset .shortcut {
+    min-width: 0;
+    padding: 0;
+    font-size: var(--text-ui);
+  }
+
+  /* 44px targets for the input row and tab bar */
+  #history-nav {
+    flex-direction: row;
+    gap: var(--sp-1);
+  }
+
+  #history-nav button {
+    min-width: 2.75rem;
+  }
+
+  #input,
+  button[type="submit"] {
+    min-height: 2.75rem;
+  }
+
+  button[type="submit"] {
+    min-width: 2.75rem;
+  }
+
+  #session-select,
+  .tab-new {
+    min-height: 2.75rem;
+  }
+
+  .tab-new {
+    min-width: 2.75rem;
   }
 
   /* Hide sidebar collapse on mobile (sidebar is an overlay) */
@@ -1475,7 +1521,7 @@ aside#variables.collapsed {
     border-radius: 4px;
     color: var(--text-muted);
     cursor: pointer;
-    min-height: 2.25rem;
+    min-height: 2.75rem;
     padding: 0;
     display: flex;
     align-items: center;

@@ -1321,8 +1321,8 @@ async function main(): Promise<void> {
     if (!btn) return
     insertIntoInput(btn.dataset['insert'] ?? '')
   }
-  document.getElementById('numpad')!.addEventListener('click', handleShortcutClick)
-  document.getElementById('shortcuts')!.addEventListener('click', handleShortcutClick)
+  document.getElementById('keys')!.addEventListener('click', handleShortcutClick)
+  setupKeysets()
 
   // New session button (in tab bar)
   document.getElementById('new-session-btn')!.addEventListener('click', () => startNewSession())
@@ -1475,3 +1475,73 @@ function doResetAppData(): void {
 }
 
 main()
+
+// ── Key sets ─────────────────────────────────────────────────────────────────
+// The insert keys are split into switchable sets (tabs), each one tab stop with
+// arrow-key movement between its keys. The chosen set is remembered per browser.
+
+function setupKeysets(): void {
+  const KEYSET_KEY = 'calcite-keyset'
+  const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>('#keyset-tabs [role="tab"]'))
+  const panels = Array.from(document.querySelectorAll<HTMLElement>('#keys .keyset'))
+
+  function select(name: string, focusTab = false): void {
+    for (const tab of tabs) {
+      const on = tab.dataset['set'] === name
+      tab.setAttribute('aria-selected', String(on))
+      tab.tabIndex = on ? 0 : -1
+      if (on && focusTab) tab.focus()
+    }
+    for (const panel of panels) panel.hidden = panel.dataset['set'] !== name
+    try {
+      localStorage.setItem(KEYSET_KEY, name)
+    } catch {
+      // Storage unavailable: the choice just isn't remembered
+    }
+  }
+
+  for (const tab of tabs) {
+    tab.addEventListener('click', () => select(tab.dataset['set']!))
+    tab.addEventListener('keydown', (e: KeyboardEvent) => {
+      const i = tabs.indexOf(tab)
+      const next =
+        e.key === 'ArrowRight' ? tabs[(i + 1) % tabs.length]
+        : e.key === 'ArrowLeft' ? tabs[(i - 1 + tabs.length) % tabs.length]
+        : e.key === 'Home' ? tabs[0]
+        : e.key === 'End' ? tabs[tabs.length - 1]
+        : null
+      if (!next) return
+      e.preventDefault()
+      select(next.dataset['set']!, true)
+    })
+  }
+
+  // Roving tabindex: one key per set is tabbable; arrows move between keys
+  for (const panel of panels) {
+    const keys = Array.from(panel.querySelectorAll<HTMLButtonElement>('.shortcut'))
+    keys.forEach((key, i) => { key.tabIndex = i === 0 ? 0 : -1 })
+    panel.addEventListener('keydown', (e: KeyboardEvent) => {
+      const i = keys.indexOf(e.target as HTMLButtonElement)
+      if (i < 0) return
+      const next =
+        e.key === 'ArrowRight' || e.key === 'ArrowDown' ? keys[Math.min(i + 1, keys.length - 1)]
+        : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? keys[Math.max(i - 1, 0)]
+        : e.key === 'Home' ? keys[0]
+        : e.key === 'End' ? keys[keys.length - 1]
+        : null
+      if (!next) return
+      e.preventDefault()
+      keys[i].tabIndex = -1
+      next.tabIndex = 0
+      next.focus()
+    })
+  }
+
+  let saved: string | null = null
+  try {
+    saved = localStorage.getItem(KEYSET_KEY)
+  } catch {
+    // Storage unavailable: start on numbers
+  }
+  select(tabs.some(t => t.dataset['set'] === saved) ? saved! : 'numbers')
+}
