@@ -39,4 +39,4 @@ src/
 
 ## Rules
 
-- Read `.impeccable.md` for design context before any design work.
+- Read `PRODUCT.md` and `DESIGN.md` for design context before any design work.
