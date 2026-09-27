@@ -6,8 +6,8 @@
     <title>Calcite</title>
     <link rel="icon" type="image/svg+xml" href="/icon.svg" />
     <link rel="icon" type="image/x-icon" href="/favicon.ico" />
-    <script type="module" crossorigin src="/assets/index-B5zk4ne7.js"></script>
-    <link rel="stylesheet" crossorigin href="/assets/index-BR2-jylp.css">
+    <script type="module" crossorigin src="/assets/index-DyGW-HNn.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-pkV5HFpz.css">
   <link rel="manifest" href="/manifest.webmanifest"></head>
   <body>
     <div id="app">
@@ -20,53 +20,128 @@
           </button>
         </div>
         <div id="output" role="tabpanel" aria-live="polite" aria-label="Calculation history"></div>
-        <div id="numpad">
-          <button type="button" class="shortcut" data-insert="0">0</button>
-          <button type="button" class="shortcut" data-insert="1">1</button>
-          <button type="button" class="shortcut" data-insert="2">2</button>
-          <button type="button" class="shortcut" data-insert="3">3</button>
-          <button type="button" class="shortcut" data-insert="4">4</button>
-          <button type="button" class="shortcut" data-insert="5">5</button>
-          <button type="button" class="shortcut" data-insert="6">6</button>
-          <button type="button" class="shortcut" data-insert="7">7</button>
-          <button type="button" class="shortcut" data-insert="8">8</button>
-          <button type="button" class="shortcut" data-insert="9">9</button>
-          <span class="shortcut-divider"></span>
-          <button type="button" class="shortcut shortcut-hex" data-insert="A">A</button>
-          <button type="button" class="shortcut shortcut-hex" data-insert="B">B</button>
-          <button type="button" class="shortcut shortcut-hex" data-insert="C">C</button>
-          <button type="button" class="shortcut shortcut-hex" data-insert="D">D</button>
-          <button type="button" class="shortcut shortcut-hex" data-insert="E">E</button>
-          <button type="button" class="shortcut shortcut-hex" data-insert="F">F</button>
-        </div>
         <div id="shortcuts">
-          <button type="button" class="shortcut shortcut-keyword" data-insert="let ">let</button>
-          <button type="button" class="shortcut shortcut-keyword" data-insert=" to ">to</button>
-          <button type="button" class="shortcut shortcut-keyword" data-insert=", ">,</button>
-          <span class="shortcut-divider"></span>
-          <button type="button" class="shortcut shortcut-sym" data-insert="(">(</button>
-          <button type="button" class="shortcut shortcut-sym" data-insert=")">)</button>
-          <button type="button" class="shortcut shortcut-sym" data-insert=" + ">+</button>
-          <button type="button" class="shortcut shortcut-sym" data-insert=" - ">-</button>
-          <button type="button" class="shortcut shortcut-sym" data-insert=" * ">×</button>
-          <button type="button" class="shortcut shortcut-sym" data-insert=" / ">÷</button>
-          <button type="button" class="shortcut shortcut-sym" data-insert="%">%</button>
-          <button type="button" class="shortcut" data-insert="^">^</button>
-          <button type="button" class="shortcut shortcut-sym" data-insert=" = ">=</button>
-          <button type="button" class="shortcut shortcut-sym" data-insert="[">[</button>
-          <button type="button" class="shortcut shortcut-sym" data-insert="]">]</button>
-          <button type="button" class="shortcut" data-insert="pi">π</button>
-          <button type="button" class="shortcut" data-insert="sqrt(">√</button>
-          <button type="button" class="shortcut" data-insert="e">e</button>
-          <button type="button" class="shortcut" data-insert="sin(">sin</button>
-          <button type="button" class="shortcut" data-insert="cos(">cos</button>
-          <button type="button" class="shortcut" data-insert="tan(">tan</button>
-          <button type="button" class="shortcut" data-insert="log(">log</button>
-          <button type="button" class="shortcut" data-insert="log2(">log₂</button>
-          <button type="button" class="shortcut" data-insert="abs(">abs</button>
-          <span class="shortcut-divider"></span>
+          <div id="keyset-tabs" role="tablist" aria-label="Keys">
+            <button
+              type="button"
+              role="tab"
+              id="keyset-tab-numbers"
+              class="keyset-tab"
+              data-set="numbers"
+              aria-controls="keyset-numbers"
+              aria-selected="true"
+              tabindex="0"
+            >
+              Numbers
+            </button>
+            <button
+              type="button"
+              role="tab"
+              id="keyset-tab-operators"
+              class="keyset-tab"
+              data-set="operators"
+              aria-controls="keyset-operators"
+              aria-selected="false"
+              tabindex="-1"
+            >
+              Operators
+            </button>
+            <button
+              type="button"
+              role="tab"
+              id="keyset-tab-functions"
+              class="keyset-tab"
+              data-set="functions"
+              aria-controls="keyset-functions"
+              aria-selected="false"
+              tabindex="-1"
+            >
+              Functions
+            </button>
+            <button
+              type="button"
+              role="tab"
+              id="keyset-tab-hex"
+              class="keyset-tab"
+              data-set="hex"
+              aria-controls="keyset-hex"
+              aria-selected="false"
+              tabindex="-1"
+            >
+              Hex
+            </button>
+          </div>
           <button id="clear-btn" type="button">clear</button>
           <button id="reset-btn" type="button">reset</button>
+        </div>
+        <div id="keys">
+          <div
+            id="keyset-numbers"
+            class="keyset"
+            data-set="numbers"
+            role="tabpanel"
+            aria-labelledby="keyset-tab-numbers"
+          >
+            <button type="button" class="shortcut" data-insert="1">1</button>
+            <button type="button" class="shortcut" data-insert="2">2</button>
+            <button type="button" class="shortcut" data-insert="3">3</button>
+            <button type="button" class="shortcut" data-insert="4">4</button>
+            <button type="button" class="shortcut" data-insert="5">5</button>
+            <button type="button" class="shortcut" data-insert="6">6</button>
+            <button type="button" class="shortcut" data-insert="7">7</button>
+            <button type="button" class="shortcut" data-insert="8">8</button>
+            <button type="button" class="shortcut" data-insert="9">9</button>
+            <button type="button" class="shortcut" data-insert="0">0</button>
+          </div>
+          <div
+            id="keyset-operators"
+            class="keyset"
+            data-set="operators"
+            role="tabpanel"
+            aria-labelledby="keyset-tab-operators"
+            hidden
+          >
+            <button type="button" class="shortcut shortcut-keyword" data-insert="let ">let</button>
+            <button type="button" class="shortcut shortcut-keyword" data-insert=" to ">to</button>
+            <button type="button" class="shortcut shortcut-keyword" data-insert=", ">,</button>
+            <button type="button" class="shortcut shortcut-sym" data-insert="(">(</button>
+            <button type="button" class="shortcut shortcut-sym" data-insert=")">)</button>
+            <button type="button" class="shortcut shortcut-sym" data-insert=" + ">+</button>
+            <button type="button" class="shortcut shortcut-sym" data-insert=" - ">-</button>
+            <button type="button" class="shortcut shortcut-sym" data-insert=" * ">×</button>
+            <button type="button" class="shortcut shortcut-sym" data-insert=" / ">÷</button>
+            <button type="button" class="shortcut shortcut-sym" data-insert="%">%</button>
+            <button type="button" class="shortcut" data-insert="^">^</button>
+            <button type="button" class="shortcut shortcut-sym" data-insert=" = ">=</button>
+            <button type="button" class="shortcut shortcut-sym" data-insert="[">[</button>
+            <button type="button" class="shortcut shortcut-sym" data-insert="]">]</button>
+          </div>
+          <div
+            id="keyset-functions"
+            class="keyset"
+            data-set="functions"
+            role="tabpanel"
+            aria-labelledby="keyset-tab-functions"
+            hidden
+          >
+            <button type="button" class="shortcut" data-insert="pi">π</button>
+            <button type="button" class="shortcut" data-insert="sqrt(">√</button>
+            <button type="button" class="shortcut" data-insert="e">e</button>
+            <button type="button" class="shortcut" data-insert="sin(">sin</button>
+            <button type="button" class="shortcut" data-insert="cos(">cos</button>
+            <button type="button" class="shortcut" data-insert="tan(">tan</button>
+            <button type="button" class="shortcut" data-insert="log(">log</button>
+            <button type="button" class="shortcut" data-insert="log2(">log₂</button>
+            <button type="button" class="shortcut" data-insert="abs(">abs</button>
+          </div>
+          <div id="keyset-hex" class="keyset" data-set="hex" role="tabpanel" aria-labelledby="keyset-tab-hex" hidden>
+            <button type="button" class="shortcut shortcut-hex" data-insert="A">A</button>
+            <button type="button" class="shortcut shortcut-hex" data-insert="B">B</button>
+            <button type="button" class="shortcut shortcut-hex" data-insert="C">C</button>
+            <button type="button" class="shortcut shortcut-hex" data-insert="D">D</button>
+            <button type="button" class="shortcut shortcut-hex" data-insert="E">E</button>
+            <button type="button" class="shortcut shortcut-hex" data-insert="F">F</button>
+          </div>
         </div>
         <div id="input-row">
           <div id="history-nav">
