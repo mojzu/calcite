@@ -1,6 +1,9 @@
 @import url('https://fonts.googleapis.com/css2?family=Geologica:wght@300..900&family=Geist+Mono:wght@100..900&display=swap');
 @import "tailwindcss";
 
+/* Tailwind scans each file that git does not ignore */
+@source not "../numbat-wasm-pkg";
+
 :root {
   /* Font families */
   --font-ui:   'Geologica', system-ui, -apple-system, sans-serif;

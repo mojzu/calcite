@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite preview",
     "check": "tsc -p tsconfig.json && tsc -p tsconfig.node.json && tsc -p tsconfig.tests.json",
-    "prebuild": "tsx scripts/fetch-wasm.ts && tsx scripts/fetch-rates.ts",
+    "prebuild": "tsx scripts/fetch-rates.ts",
+    "update:numbat": "tsx scripts/update-numbat.ts",
     "build": "npm run check && vite build && echo 'calcite.mojzu.net' > dist/CNAME",
     "clean": "rm -rf dist",
     "test": "playwright test",

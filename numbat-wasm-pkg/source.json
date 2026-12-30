@@ -1,0 +1,9 @@
+{
+  "source": "https://numbat.dev/pkg",
+  "retrieved": "2026-12-30",
+  "sha256": {
+    "numbat_wasm.js": "45cc614da8890c34daa52bad9987da4b19e8509edb1a45df80469e91014cf20e",
+    "numbat_wasm.d.ts": "25492d3904a6a89d0c820cba5701914179e1e5fe161780aabd3482bda08a5dba",
+    "numbat_wasm_bg.wasm": "11c2e84c8e718e6f600b5fbdd7adca3789d22c0d3ca34c754c7d46e26c695a63"
+  }
+}
