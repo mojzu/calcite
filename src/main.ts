@@ -65,7 +65,10 @@ interface DimensionCategory {
 const variables = new Set<string>()
 const functions = new Map<string, string>()  // name → params string
 let numbat!: Numbat
-let exchangeRatesXml: string | null = null
+let exchangeRates: ExchangeRates | null = null  // the newest known rates
+let activeRates: ExchangeRates | null = null    // the rates that `numbat` uses
+let pageUsed = false      // the user did something since the page opened
+let hasUnsavedState = false  // Clear removed inputs whose definitions remain
 let currentSession!: Session
 let historyIndex = -1  // -1 = not navigating; 0 = most recent input
 let historyDraft = ''  // saved input text before navigating
@@ -527,7 +530,10 @@ async function replaySession(sessionId: number): Promise<void> {
   if (!session) return
 
   storeOrDiscardCurrentSession()
+  replayInputs(session)
+}
 
+function replayInputs(session: Session): void {
   initNumbat()
   variables.clear()
   functions.clear()
@@ -601,10 +607,10 @@ const UNIT_CATEGORIES: UnitCategory[] = [
     { symbol: 'g',    name: 'gram' },
     { symbol: 'mg',   name: 'milligram' },
     { symbol: 'μg',   name: 'microgram' },
-    { symbol: 't',    name: 'metric tonne' },
+    { symbol: 'tonne', name: 'metric tonne' },
     { symbol: 'lb',   name: 'pound' },
     { symbol: 'oz',   name: 'ounce' },
-    { symbol: 'st',   name: 'stone' },
+    { symbol: 'stone', name: 'stone' },
   ]},
   { name: 'Time', units: [
     { symbol: 's',     name: 'second' },
@@ -637,11 +643,18 @@ const UNIT_CATEGORIES: UnitCategory[] = [
     { symbol: 'L',    name: 'litre' },
     { symbol: 'mL',   name: 'millilitre' },
     { symbol: 'μL',   name: 'microlitre' },
-    { symbol: 'gal',  name: 'gallon' },
-    { symbol: 'qt',   name: 'quart' },
-    { symbol: 'pt',   name: 'pint' },
-    { symbol: 'cup',  name: 'cup' },
-    { symbol: 'floz', name: 'fluid ounce' },
+  ]},
+  { name: 'Volume (UK)', units: [
+    { symbol: 'UK_gal',  name: 'imperial gallon' },
+    { symbol: 'UK_qt',   name: 'imperial quart' },
+    { symbol: 'UK_pt',   name: 'imperial pint' },
+    { symbol: 'UK_floz', name: 'imperial fluid ounce' },
+  ]},
+  { name: 'Volume (US)', units: [
+    { symbol: 'gal',  name: 'US gallon' },
+    { symbol: 'pint', name: 'US pint' },
+    { symbol: 'cup',  name: 'US cup' },
+    { symbol: 'floz', name: 'US fluid ounce' },
   ]},
   { name: 'Speed', units: [
     { symbol: 'km/h', name: 'kilometre per hour' },
@@ -672,7 +685,7 @@ const UNIT_CATEGORIES: UnitCategory[] = [
     { symbol: 'kW',   name: 'kilowatt' },
     { symbol: 'MW',   name: 'megawatt' },
     { symbol: 'GW',   name: 'gigawatt' },
-    { symbol: 'hp',   name: 'horsepower' },
+    { symbol: 'hp',   name: 'metric horsepower' },
   ]},
   { name: 'Pressure', units: [
     { symbol: 'Pa',   name: 'pascal' },
@@ -766,7 +779,7 @@ const DIMENSION_CATEGORIES: DimensionCategory[] = [
     'Length',
     'Mass',
     'Time',
-    'ElectricCurrent',
+    'Current',
     'Temperature',
     'AmountOfSubstance',
     'LuminousIntensity',
@@ -790,17 +803,16 @@ const DIMENSION_CATEGORIES: DimensionCategory[] = [
     'Momentum',
     'Torque',
     'Action',
-    'SurfaceTension',
     'DynamicViscosity',
     'KinematicViscosity',
   ]},
   { name: 'Electricity & Magnetism', dimensions: [
     'ElectricCharge',
-    'ElectricPotential',
+    'Voltage',
     'ElectricResistance',
     'ElectricConductance',
-    'ElectricCapacitance',
-    'ElectricInductance',
+    'Capacitance',
+    'Inductance',
     'MagneticFlux',
     'MagneticFluxDensity',
   ]},
@@ -818,20 +830,20 @@ const DIMENSION_CATEGORIES: DimensionCategory[] = [
   ]},
   { name: 'Chemistry', dimensions: [
     'MolarMass',
-    'MolarEnergy',
+    'ChemicalPotential',
     'MolarHeatCapacity',
-    'MolarConcentration',
+    'Molarity',
     'MolarVolume',
     'CatalyticActivity',
   ]},
   { name: 'Radiation', dimensions: [
     'AbsorbedDose',
     'EquivalentDose',
-    'Radioactivity',
+    'Activity',
   ]},
   { name: 'Other', dimensions: [
-    'Density',
-    'Information',
+    'MassDensity',
+    'DigitalInformation',
     'Money',
   ]},
 ]
@@ -866,6 +878,7 @@ function buildDimensionsSection(): void {
 interface BuiltinFnEntry {
   name: string
   params: string
+  note?: string
 }
 
 interface BuiltinFnCategory {
@@ -900,18 +913,34 @@ const BUILTIN_FN_CATEGORIES: BuiltinFnCategory[] = [
     { name: 'mod',   params: '(x, y)' },
     { name: 'gcd',   params: '(x, y)' },
     { name: 'lcm',   params: '(x, y)' },
+    { name: 'trunc', params: '(x)' },
+    { name: 'factorial', params: '(n)' },
   ]},
   { name: 'Exponential', fns: [
     { name: 'exp',   params: '(x)' },
     { name: 'ln',    params: '(x)' },
-    { name: 'log',   params: '(x)' },
+    { name: 'log',   params: '(x)', note: 'natural logarithm, the same as ln' },
     { name: 'log2',  params: '(x)' },
     { name: 'log10', params: '(x)' },
-    { name: 'pow',   params: '(base, exp)' },
+  ]},
+  { name: 'Lists', fns: [
+    { name: 'sum',     params: '([a, b, …])' },
+    { name: 'mean',    params: '([a, b, …])' },
+    { name: 'maximum', params: '([a, b, …])' },
+    { name: 'minimum', params: '([a, b, …])' },
+  ]},
+  { name: 'Dates', fns: [
+    { name: 'now',          params: '()' },
+    { name: 'today',        params: '()' },
+    { name: 'date',         params: '("2026-12-31")' },
+    { name: 'datetime',     params: '("2026-12-31 18:00")' },
+    { name: 'weekday',      params: '(date)' },
+    { name: 'calendar_add', params: '(date, time)' },
+    { name: 'calendar_sub', params: '(date, time)' },
   ]},
 ]
 
-const BUILTIN_CONSTANT_NAMES = ['pi', 'tau', 'e', 'c', 'g', 'G', 'k_B', 'N_A']
+const BUILTIN_CONSTANT_NAMES = ['pi', 'tau', 'e', 'c', 'g0', 'G', 'k_B', 'N_A']
 
 function buildBuiltinFunctionsSection(): void {
   const list = document.getElementById('builtin-functions')!
@@ -958,8 +987,8 @@ function buildBuiltinFunctionsSection(): void {
       chip.type = 'button'
       chip.className = 'unit-chip'
       chip.textContent = fn.name
-      chip.title = fn.name + fn.params
-      chip.addEventListener('click', () => { hidePopup('functions-popup'); insertIntoInput(fn.name + '(') })
+      chip.title = fn.name + fn.params + (fn.note ? ` — ${fn.note}` : '')
+      chip.addEventListener('click', () => { hidePopup('functions-popup'); insertIntoInput(fn.name + (fn.params === '()' ? '()' : '(')) })
       chips.appendChild(chip)
     }
     catEl.appendChild(chips)
@@ -1055,19 +1084,101 @@ function downloadNbt(): void {
 
 // ── Exchange rates ────────────────────────────────────────────────────────────
 
+// The app includes the ECB rates of its build. It also asks the ECB for newer
+// ones and stores them. The ECB does not let a web page read its daily XML file
+// (no CORS header), but its data API has the same rates and does.
+const LATEST_RATES_URL =
+  'https://data-api.ecb.europa.eu/service/data/EXR/D..EUR.SP00.A?lastNObservations=1&detail=dataonly&format=csvdata'
+const LATEST_RATES_KEY = 'calcite-latest-rates'
+
+interface ExchangeRates {
+  date: string                   // YYYY-MM-DD
+  rates: Record<string, string>  // currency code → units for 1 EUR
+}
+
+const RATE_DATE = /^\d{4}-\d{2}-\d{2}$/
+
+function isRate(code: string, rate: unknown): rate is string {
+  return /^[A-Z]{3}$/.test(code) && typeof rate === 'string' &&
+    /^\d+(\.\d+)?$/.test(rate) && Number(rate) > 0
+}
+
+function parseRatesXml(xml: string): ExchangeRates | null {
+  const date  = xml.match(/time='(\d{4}-\d{2}-\d{2})'/)?.[1] ?? ''
+  const rates = [...xml.matchAll(/currency='([A-Z]{3})'\s+rate='([0-9.]+)'/g)]
+    .filter(([, code, rate]) => isRate(code, rate))
+    .map(([, code, rate]) => [code, rate])
+  return rates.length > 0 ? { date, rates: Object.fromEntries(rates) } : null
+}
+
+function parseRatesCsv(csv: string): ExchangeRates | null {
+  const [header, ...lines] = csv.trim().split(/\r?\n/).map(line => line.split(','))
+  const column = (name: string): number => header.indexOf(name)
+  const rows = lines
+    .map(row => ({
+      code: row[column('CURRENCY')] ?? '',
+      date: row[column('TIME_PERIOD')] ?? '',
+      rate: row[column('OBS_VALUE')] ?? '',
+    }))
+    .filter(({ code, date, rate }) => RATE_DATE.test(date) && isRate(code, rate))
+  // The API also returns the last rate of each currency that the ECB stopped
+  const date = rows.reduce((latest, row) => row.date > latest ? row.date : latest, '')
+  const current = rows.filter(row => row.date === date)
+  return current.length > 0
+    ? { date, rates: Object.fromEntries(current.map(({ code, rate }) => [code, rate])) }
+    : null
+}
+
+function loadLatestRates(): ExchangeRates | null {
+  try {
+    const stored = JSON.parse(localStorage.getItem(LATEST_RATES_KEY) ?? 'null') as ExchangeRates | null
+    if (!stored || !RATE_DATE.test(stored.date)) return null
+    const rates = Object.entries(stored.rates).filter(([code, rate]) => isRate(code, rate))
+    return rates.length > 0 ? { date: stored.date, rates: Object.fromEntries(rates) } : null
+  } catch {
+    return null
+  }
+}
+
 // Uses interpret-based definitions exclusively — set_exchange_rates can only be
 // called once per WASM module lifetime and crashes on any subsequent call.
 function applyExchangeRates(): void {
-  if (!exchangeRatesXml) return
-  const matches = [...exchangeRatesXml.matchAll(/currency='([A-Z]{3})'\s+rate='([0-9.]+)'/g)]
-  for (const [, code, rate] of matches) {
+  for (const [code, rate] of Object.entries(activeRates?.rates ?? {})) {
     numbat.interpret(`unit ${code} : Money = (1 / ${rate}) EUR`)
   }
 }
 
 function initNumbat(): void {
   numbat = Numbat.new(true, true, FormatType.Html)
+  activeRates = exchangeRates
+  hasUnsavedState = false
   applyExchangeRates()
+  document.getElementById('rates-notice')!.hidden = true
+  if (activeRates) showExchangeRates()
+}
+
+// Numbat cannot redefine a unit, so new rates need a new instance and the
+// session's inputs again. That can change what the user sees (now() gives a new
+// time, for example), so after the first action on the page the user decides.
+function offerNewRates(): void {
+  if (exchangeRates === activeRates) return
+  const hasInputs = (currentSession?.inputs.length ?? 0) > 0
+  // The definitions would be lost: the next instance gets the rates
+  if (hasUnsavedState) return
+  if (!hasInputs) initNumbat()
+  else if (!pageUsed) recalculate()
+  else {
+    document.getElementById('rates-notice-text')!.textContent =
+      `Newer exchange rates are available (${formatRatesDate(exchangeRates!)}).`
+    document.getElementById('rates-notice')!.hidden = false
+  }
+}
+
+function recalculate(): void {
+  // Screen readers must not read the full history again
+  output.setAttribute('aria-live', 'off')
+  replayInputs(currentSession)
+  setTimeout(() => output.setAttribute('aria-live', 'polite'), 1000)
 }
 
 const CURRENCY_SYMBOLS: Record<string, string> = {
@@ -1080,10 +1191,10 @@ const CURRENCY_SYMBOLS: Record<string, string> = {
   ZAR: 'R',
 }
 
-function buildCurrencyChips(xml: string): void {
+function buildCurrencyChips(rates: ExchangeRates): void {
   const list = document.getElementById('currencies-list')!
   list.innerHTML = ''
-  const codes = ['EUR', ...new Set([...xml.matchAll(/currency='([A-Z]{3})'/g)].map(m => m[1]))]
+  const codes = ['EUR', ...Object.keys(rates.rates)]
   codes.sort()
   const chips = document.createElement('div')
   chips.className = 'unit-chips'
@@ -1108,11 +1219,25 @@ function buildCurrencyChips(xml: string): void {
   list.appendChild(chips)
 }
 
-async function fetchExchangeRates(): Promise<void> {
-  const statusEl = document.getElementById('currencies-status')!
-  statusEl.textContent = 'Loading…'
-  statusEl.className = 'currencies-loading'
+function formatRatesDate(rates: ExchangeRates): string {
+  return rates.date
+    ? new Date(rates.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
+    : 'unknown date'
+}
 
+function showExchangeRates(): void {
+  const statusEl = document.getElementById('currencies-status')!
+  if (!activeRates) {
+    statusEl.textContent = 'Unavailable'
+    statusEl.className = 'currencies-error'
+    return
+  }
+  statusEl.textContent = `European Central Bank rates · ${formatRatesDate(activeRates)}`
+  statusEl.className = ''
+  buildCurrencyChips(activeRates)
+}
+
+async function fetchIncludedRates(): Promise<void> {
   try {
     const response = await fetch('/ecb-rates.xml')
     if (!response.ok) throw new Error(`HTTP ${response.status}`)
@@ -1124,19 +1249,43 @@ async function fetchExchangeRates(): Promise<void> {
       void caches.open('exchange-rates').then(c => c.put('/ecb-rates.xml', copy)).catch(() => {})
     }
 
-    exchangeRatesXml = await response.text()
-    applyExchangeRates()
-
-    const dateMatch = exchangeRatesXml.match(/time='(\d{4}-\d{2}-\d{2})'/)
-    const date = dateMatch
-      ? new Date(dateMatch[1]).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
-      : 'unknown date'
-    statusEl.textContent = `European Central Bank rates · ${date}`
-    statusEl.className = ''
-    buildCurrencyChips(exchangeRatesXml)
+    const included = parseRatesXml(await response.text())
+    if (included && (!exchangeRates || included.date > exchangeRates.date)) {
+      exchangeRates = included
+      offerNewRates()
+    }
   } catch {
-    statusEl.textContent = 'Unavailable'
-    statusEl.className = 'currencies-error'
+    // Use the stored rates, if there are any
+  }
+  if (exchangeRates === activeRates) showExchangeRates()
+}
+
+// The API can take many seconds, so nothing waits for it
+async function fetchLatestRates(): Promise<void> {
+  try {
+    const response = await fetch(LATEST_RATES_URL, {
+      credentials: 'omit',
+      referrerPolicy: 'no-referrer',
+      signal: AbortSignal.timeout(60_000),
+    })
+    if (!response.ok) return
+    const latest = parseRatesCsv(await response.text())
+    if (!latest) return
+    if (exchangeRates) {
+      if (latest.date <= exchangeRates.date) return
+      // The ECB can stop a currency, but a much shorter list is not complete
+      const known = Object.keys(exchangeRates.rates).length
+      if (Object.keys(latest.rates).length < known * 0.8) return
+    }
+    try {
+      localStorage.setItem(LATEST_RATES_KEY, JSON.stringify(latest))
+    } catch {
+      // Storage is full or blocked: use them for this visit only
+    }
+    exchangeRates = latest
+    offerNewRates()
+  } catch {
+    // Offline, blocked or too slow: keep the current rates
   }
 }
 
@@ -1160,6 +1309,8 @@ function doReset(): void {
 
 function doClear(): void {
   output.innerHTML = ''
+  if (currentSession.inputs.length > 0) hasUnsavedState = true
+  document.getElementById('rates-notice')!.hidden = true
   currentSession.inputs = []
   saveCurrentSession()
   input.value = ''
@@ -1225,6 +1376,10 @@ function hideInfoPopup(): void { hidePopup('info-popup') }
 // ── Main ──────────────────────────────────────────────────────────────────────
 
 async function main(): Promise<void> {
+  for (const type of ['pointerdown', 'click', 'keydown', 'input', 'wheel', 'touchstart']) {
+    window.addEventListener(type, () => { pageUsed = true }, { capture: true, passive: true, once: true })
+  }
+
   // Key sets only touch the page and storage, so they work while Numbat loads
   setupKeysets()
 
@@ -1244,6 +1399,7 @@ async function main(): Promise<void> {
     return
   }
 
+  exchangeRates = loadLatestRates()
   initNumbat()
   output.removeChild(initMsg)
   buildBuiltinFunctionsSection()
@@ -1251,13 +1407,7 @@ async function main(): Promise<void> {
 
   // Fetch rates before replaying sessions so currency expressions don't error on reload
   // (but do not let a stalled connection stop the app from starting)
-  let started = false
-  const rates = fetchExchangeRates().then(() => {
-    // Late rates: run the session again, now with currencies
-    if (started && exchangeRatesXml && currentSession.inputs.length > 0) void replaySession(currentSession.id)
-  })
-  await Promise.race([rates, new Promise(resolve => setTimeout(resolve, 5000))])
-  started = true
+  await Promise.race([fetchIncludedRates(), new Promise(resolve => setTimeout(resolve, 5000))])
 
   // Load the most recent session, or start fresh
   const existing = loadSessions()
@@ -1268,6 +1418,9 @@ async function main(): Promise<void> {
     saveCurrentSession()
     renderTabBar()
   }
+
+  void fetchLatestRates()
+  document.getElementById('rates-notice-btn')!.addEventListener('click', recalculate)
 
   // Units and Functions panel buttons → popups
   buildUnitsSection()
@@ -1325,7 +1478,7 @@ async function main(): Promise<void> {
     showInfoPopup('Functions', 'Define functions with fn name(params) = expression. Tap a function to insert it at the cursor.', 'https://numbat.dev/docs/basics/functions/')
   })
   document.getElementById('currencies-help-btn')!.addEventListener('click', () => {
-    showInfoPopup('Currencies', 'Exchange rates are loaded from the European Central Bank (updated daily). Use currency codes in expressions — for example "100 USD to EUR" or "50 GBP + 30 CHF to EUR".')
+    showInfoPopup('Currencies', 'Exchange rates come from the European Central Bank. The app includes a set of rates, and gets newer ones when you are online. Use currency codes in expressions — for example "100 USD to EUR" or "50 GBP + 30 CHF to EUR".')
   })
   document.getElementById('units-help-btn')!.addEventListener('click', () => {
     showInfoPopup('Units', 'Units can be used in expressions and conversions — for example "1 km to mi" or "9.81 m/s^2 * 80 kg to N". Tap any unit to insert it at the cursor.', 'https://numbat.dev/docs/prelude/list-units/')

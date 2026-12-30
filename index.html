@@ -19,6 +19,10 @@
           </button>
         </div>
         <div id="output" role="tabpanel" aria-live="polite" aria-label="Calculation history"></div>
+        <div id="rates-notice" hidden>
+          <span id="rates-notice-text" role="status"></span>
+          <button id="rates-notice-btn" type="button">Recalculate</button>
+        </div>
         <div id="shortcuts">
           <div id="keyset-tabs" role="tablist" aria-label="Keys">
             <button
@@ -129,7 +133,7 @@
             <button type="button" class="shortcut" data-insert="sin(">sin</button>
             <button type="button" class="shortcut" data-insert="cos(">cos</button>
             <button type="button" class="shortcut" data-insert="tan(">tan</button>
-            <button type="button" class="shortcut" data-insert="log(">log</button>
+            <button type="button" class="shortcut" data-insert="log(" title="Natural logarithm, the same as ln">log</button>
             <button type="button" class="shortcut" data-insert="log2(">log₂</button>
             <button type="button" class="shortcut" data-insert="abs(">abs</button>
           </div>

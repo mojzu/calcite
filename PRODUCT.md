@@ -55,7 +55,8 @@ keeps named sessions and works offline.
 - **Numbat as it is.** Calcite runs the Numbat WASM build and never forks or
   extends the language; what can be calculated is what Numbat supports.
 - **ECB daily rates.** Currency conversion uses the European Central Bank's
-  daily reference rates, fetched at build time and bundled with the app.
+  daily reference rates. The rates of the build are bundled with the app. When
+  online, the app asks the ECB data API for newer ones and stores them.
   Uploading custom rates is planned but not built.
 - **Keyboard-first on desktop.** Everything can be done without a mouse:
   keyboard submit, arrow-key history and focusable controls.
