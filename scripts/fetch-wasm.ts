@@ -12,7 +12,7 @@ console.log('Downloading numbat-wasm package...')
 mkdirSync(pkgDir, { recursive: true })
 
 const base  = 'https://numbat.dev/pkg'
-const files = ['package.json', 'numbat_wasm.js', 'numbat_wasm.d.ts', 'numbat_wasm_bg.wasm']
+const files = ['numbat_wasm.js', 'numbat_wasm.d.ts', 'numbat_wasm_bg.wasm']
 
 for (const file of files) {
   const res = await fetch(`${base}/${file}`)

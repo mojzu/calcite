@@ -44,15 +44,15 @@ export default defineConfig({
       workbox: {
         // Precache all JS, CSS, HTML, WASM, and image assets
         globPatterns: ['**/*.{js,css,html,svg,png,wasm,webmanifest}'],
+        // The Numbat WASM is larger than Workbox's 2 MiB default
+        maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
         runtimeCaching: [
           {
-            // Serve stale ECB rates immediately; refresh in the background
+            // Current ECB rates when online; the last ones (the date is shown)
+            // when offline or when the network is slow
             urlPattern: /\/ecb-rates\.xml$/,
-            handler: 'StaleWhileRevalidate',
-            options: {
-              cacheName: 'exchange-rates',
-              expiration: { maxEntries: 1, maxAgeSeconds: 86_400 },
-            },
+            handler: 'NetworkFirst',
+            options: { cacheName: 'exchange-rates', networkTimeoutSeconds: 3 },
           },
         ],
       },

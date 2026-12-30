@@ -25,8 +25,11 @@ const sessionSelect      = document.getElementById('session-select') as HTMLSele
 const sidebarMiddle      = document.getElementById('sidebar-middle')!
 const scriptsFileInput = document.getElementById('scripts-file-input') as HTMLInputElement
 
-const LET_PATTERN          = /^let\s+([a-zA-Z_][a-zA-Z0-9_]*)/
-const FN_PATTERN           = /^fn\s+([a-zA-Z_][a-zA-Z0-9_]*)\s*(\([^)]*\))/
+// Names may use any letter (let Δt = 3 s); functions may have type parameters
+const LET_PATTERN          = /^let\s+([\p{L}_][\p{L}\p{N}_]*)/u
+const FN_PATTERN           = /^fn\s+([\p{L}_][\p{L}\p{N}_]*)\s*(?:<[^>]*>)?\s*(\([^)]*\))/u
+const LET_PATTERN_ALL      = new RegExp(LET_PATTERN.source, 'gmu')
+const FN_PATTERN_ALL       = new RegExp(FN_PATTERN.source, 'gmu')
 const SESSIONS_KEY         = 'calcite-sessions'
 const MAX_UNNAMED_SESSIONS = 10
 
@@ -78,6 +81,20 @@ function escapeHtml(str: string): string {
     .replace(/'/g, '&#39;')
 }
 
+// Numbat escapes strings in results but not in diagnostics, for example
+// error("<img …>") or its own <input:1> locations. Keep only the tags its HTML
+// formatter writes and show every other "<" as text.
+function sanitizeNumbatHtml(html: string): string {
+  return html.replace(/<(?!\/span>|span class="numbat-[a-z-]+">|br>)/g, '&lt;')
+}
+
+// An exception from Numbat means that its WASM instance stopped (for example
+// from endless recursion) and cannot be used again.
+function describeCrash(err: unknown): string {
+  const message = err instanceof Error ? err.message : String(err)
+  return escapeHtml(`Numbat stopped: ${message}. Reload the page to continue.`)
+}
+
 function stripJqueryTerminal(text: string): string {
   // jquery.terminal format: [[style]content] — strip markup, keep content
   let prev = ''
@@ -92,7 +109,7 @@ function formatCommandOutput(raw: string): string {
   // Numbat is initialised with FormatType.Html, so error output from commands
   // may already be HTML. Strip jquery.terminal markup but do not re-escape, as
   // doing so would double-encode any HTML tags in the output.
-  return stripJqueryTerminal(raw).replace(/\n/g, '<br>')
+  return sanitizeNumbatHtml(stripJqueryTerminal(raw)).replace(/\n/g, '<br>')
 }
 
 function closeMobileSidebar(): void {
@@ -126,11 +143,18 @@ function makeInteractive(el: HTMLElement, handler: () => void): void {
 
 function insertIntoInput(text: string): void {
   const len   = input.value.length
-  const focused = document.activeElement === input
-  const start = focused ? (input.selectionStart ?? len) : len
-  const end   = focused ? (input.selectionEnd   ?? len) : len
+  // The input keeps its cursor position while a key or a popup has the focus,
+  // but replace selected text only when the user can see the selection
+  const end   = input.selectionEnd ?? len
+  const start = document.activeElement === input ? (input.selectionStart ?? len) : end
   input.setRangeText(text, start, end, 'end')
+  historyIndex = -1
   input.focus()
+}
+
+// Uploaded scripts are saved as inputs too, but do not fit a one-line field
+function historyInputs(): string[] {
+  return currentSession.inputs.filter(i => !i.includes('\n'))
 }
 
 function resetHistory(): void {
@@ -160,12 +184,22 @@ function appendEntry(query: string, result: string, isError: boolean): void {
 
 // ── Variables sidebar ─────────────────────────────────────────────────────────
 
+function tryInterpret(code: string): boolean {
+  try {
+    return !numbat.interpret(code).is_error
+  } catch {
+    return false
+  }
+}
+
 function updateVariables(): void {
   if (variables.size === 0) {
     variablesList.innerHTML = '<p class="no-vars">No variables yet</p>'
     return
   }
   variablesList.innerHTML = ''
+  // Reading a variable sets Numbat's `ans`, so keep the user's and restore it
+  const keptAns = tryInterpret('let _calcite_ans = ans')
   for (const name of variables) {
     try {
       const result = numbat.interpret(name)
@@ -179,7 +213,7 @@ function updateVariables(): void {
         nameEl.textContent = name
         const valueEl = document.createElement('span')
         valueEl.className = 'var-value'
-        valueEl.innerHTML = result.output
+        valueEl.innerHTML = sanitizeNumbatHtml(result.output)
         item.appendChild(nameEl)
         item.appendChild(valueEl)
         variablesList.appendChild(item)
@@ -188,6 +222,7 @@ function updateVariables(): void {
       // skip variables that fail to evaluate
     }
   }
+  if (keptAns) tryInterpret('_calcite_ans')
 }
 
 // ── Functions sidebar ─────────────────────────────────────────────────────────
@@ -203,7 +238,7 @@ function updateFunctions(): void {
     const item = document.createElement('div')
     item.className = 'fn-item'
     item.title = `Insert "${name}("`
-    makeInteractive(item, () => { insertIntoInput(name + '('); hidePopup('functions-popup') })
+    makeInteractive(item, () => { hidePopup('functions-popup'); insertIntoInput(name + '(') })
 
     const nameEl = document.createElement('span')
     nameEl.className = 'fn-name'
@@ -251,16 +286,47 @@ function addScriptItem(name: string, fnCount: number, letCount: number, isError:
 
 // ── Session storage ───────────────────────────────────────────────────────────
 
+// The sessions as JSON while the browser refuses to store them, else null
+let unstoredSessions: string | null = null
+
 function loadSessions(): Session[] {
   try {
-    return JSON.parse(localStorage.getItem(SESSIONS_KEY) ?? '[]') as Session[]
+    const stored: unknown = JSON.parse(unstoredSessions ?? localStorage.getItem(SESSIONS_KEY) ?? '[]')
+    if (!Array.isArray(stored)) return []
+    return (stored as Partial<Session>[])
+      .filter(s => typeof s?.id === 'number')
+      .map(s => ({
+        id: s.id!,
+        label: String(s.label ?? 'Session'),
+        named: s.named === true,
+        inputs: Array.isArray(s.inputs) ? s.inputs.filter(i => typeof i === 'string') : [],
+        scripts: Array.isArray(s.scripts) ? s.scripts : [],
+      }))
   } catch {
     return []
   }
 }
 
+function showStorageNotice(): void {
+  const entry = document.createElement('div')
+  entry.className = 'entry error storage-notice'
+  const message = document.createElement('div')
+  message.className = 'result'
+  message.textContent = 'The browser cannot save sessions. They are lost when this page closes.'
+  entry.appendChild(message)
+  output.appendChild(entry)
+}
+
 function saveSessions(sessions: Session[]): void {
-  localStorage.setItem(SESSIONS_KEY, JSON.stringify(sessions))
+  const json = JSON.stringify(sessions)
+  try {
+    localStorage.setItem(SESSIONS_KEY, json)
+    unstoredSessions = null
+  } catch {
+    // Storage full or unavailable: keep the sessions in memory, and say so once
+    if (unstoredSessions === null) showStorageNotice()
+    unstoredSessions = json
+  }
 }
 
 function createSession(): Session {
@@ -292,6 +358,16 @@ function saveCurrentSession(): void {
     return unnamedCount <= MAX_UNNAMED_SESSIONS
   })
   saveSessions(pruned)
+}
+
+// Before leaving the current session: save it, or drop it when it is empty
+function storeOrDiscardCurrentSession(): void {
+  if (!currentSession) return
+  if (currentSession.inputs.length === 0 && !currentSession.named) {
+    saveSessions(loadSessions().filter(s => s.id !== currentSession.id))
+  } else {
+    saveCurrentSession()
+  }
 }
 
 // ── Tab bar ───────────────────────────────────────────────────────────────────
@@ -341,6 +417,7 @@ function renderTabBar(): void {
       if (isCurrent) {
         // Mark as discarded so replaySession / startNewSession won't re-save it
         currentSession.inputs = []
+        currentSession.named = false
         if (remaining.length > 0) {
           replaySession(remaining[0].id)
         } else {
@@ -400,12 +477,16 @@ function startRename(session: Session, labelEl: HTMLSpanElement): void {
   function commit(): void {
     const newName = editor.value.trim()
     if (newName && newName !== session.label) {
-      session.label = newName
-      session.named = true
-      if (session.id === currentSession.id) currentSession = session
-      const all = loadSessions()
-      const idx = all.findIndex(s => s.id === session.id)
-      if (idx >= 0) { all[idx] = session; saveSessions(all) }
+      // `session` is a copy from when the tab was drawn: its inputs may be old
+      if (session.id === currentSession.id) {
+        currentSession.label = newName
+        currentSession.named = true
+        saveCurrentSession()
+      } else {
+        saveSessions(loadSessions().map(s =>
+          s.id === session.id ? { ...s, label: newName, named: true } : s
+        ))
+      }
     }
     renderTabBar()
   }
@@ -418,13 +499,7 @@ function startRename(session: Session, labelEl: HTMLSpanElement): void {
 }
 
 function startNewSession(): void {
-  if (currentSession) {
-    if (currentSession.inputs.length === 0) {
-      saveSessions(loadSessions().filter(s => s.id !== currentSession.id))
-    } else {
-      saveCurrentSession()
-    }
-  }
+  storeOrDiscardCurrentSession()
 
   initNumbat()
   variables.clear()
@@ -451,14 +526,7 @@ async function replaySession(sessionId: number): Promise<void> {
   const session = all.find(s => s.id === sessionId)
   if (!session) return
 
-  // Discard current session if empty, otherwise persist it
-  if (currentSession) {
-    if (currentSession.inputs.length === 0) {
-      saveSessions(loadSessions().filter(s => s.id !== currentSession.id))
-    } else {
-      saveCurrentSession()
-    }
-  }
+  storeOrDiscardCurrentSession()
 
   initNumbat()
   variables.clear()
@@ -487,15 +555,15 @@ async function replaySession(sessionId: number): Promise<void> {
         }
       } else {
         const interpreterOutput = numbat.interpret(query)
-        result  = interpreterOutput.output
+        result  = sanitizeNumbatHtml(interpreterOutput.output)
         isError = interpreterOutput.is_error
         if (!isError) {
-          for (const m of query.matchAll(/^let\s+([a-zA-Z_][a-zA-Z0-9_]*)/gm)) variables.add(m[1])
-          for (const m of query.matchAll(/^fn\s+([a-zA-Z_][a-zA-Z0-9_]*)\s*(\([^)]*\))/gm)) functions.set(m[1], m[2])
+          for (const m of query.matchAll(LET_PATTERN_ALL)) variables.add(m[1])
+          for (const m of query.matchAll(FN_PATTERN_ALL)) functions.set(m[1], m[2])
         }
       }
     } catch (err) {
-      result  = escapeHtml(err instanceof Error ? err.message : String(err))
+      result  = describeCrash(err)
       isError = true
     }
     if (result) appendEntry(query, result, isError)
@@ -683,7 +751,7 @@ function buildUnitsSection(): void {
       chip.className = 'unit-chip'
       chip.textContent = unit.symbol
       chip.title = unit.name
-      chip.addEventListener('click', () => { insertIntoInput(unit.symbol); hidePopup('units-popup') })
+      chip.addEventListener('click', () => { hidePopup('units-popup'); insertIntoInput(unit.symbol) })
       chips.appendChild(chip)
     }
     section.appendChild(chips)
@@ -785,7 +853,7 @@ function buildDimensionsSection(): void {
       chip.type = 'button'
       chip.className = 'unit-chip'
       chip.textContent = dim
-      chip.addEventListener('click', () => { insertIntoInput(dim); hidePopup('dimensions-popup') })
+      chip.addEventListener('click', () => { hidePopup('dimensions-popup'); insertIntoInput(dim) })
       chips.appendChild(chip)
     }
     section.appendChild(chips)
@@ -846,7 +914,7 @@ const BUILTIN_FN_CATEGORIES: BuiltinFnCategory[] = [
 const BUILTIN_CONSTANT_NAMES = ['pi', 'tau', 'e', 'c', 'g', 'G', 'k_B', 'N_A']
 
 function buildBuiltinFunctionsSection(): void {
-  const list = document.getElementById('functions-list')!
+  const list = document.getElementById('builtin-functions')!
 
   const sep = document.createElement('hr')
   sep.className = 'builtin-separator'
@@ -868,7 +936,10 @@ function buildBuiltinFunctionsSection(): void {
   icon.textContent = '›'
   btn.appendChild(label)
   btn.appendChild(icon)
-  btn.addEventListener('click', () => container.classList.toggle('open'))
+  btn.setAttribute('aria-expanded', 'false')
+  btn.addEventListener('click', () => {
+    btn.setAttribute('aria-expanded', String(container.classList.toggle('open')))
+  })
 
   const body = document.createElement('div')
   body.id = 'builtin-functions-body'
@@ -888,7 +959,7 @@ function buildBuiltinFunctionsSection(): void {
       chip.className = 'unit-chip'
       chip.textContent = fn.name
       chip.title = fn.name + fn.params
-      chip.addEventListener('click', () => { insertIntoInput(fn.name + '('); hidePopup('functions-popup') })
+      chip.addEventListener('click', () => { hidePopup('functions-popup'); insertIntoInput(fn.name + '(') })
       chips.appendChild(chip)
     }
     catEl.appendChild(chips)
@@ -923,15 +994,20 @@ function buildBuiltinConstantsSection(): void {
   icon.textContent = '›'
   btn.appendChild(label)
   btn.appendChild(icon)
-  btn.addEventListener('click', () => container.classList.toggle('open'))
+  btn.setAttribute('aria-expanded', 'false')
+  btn.addEventListener('click', () => {
+    btn.setAttribute('aria-expanded', String(container.classList.toggle('open')))
+  })
 
   const body = document.createElement('div')
   body.id = 'builtin-constants-body'
   body.className = 'section-body'
 
+  // A separate instance, so that reading the constants does not set `ans`
+  const reader = Numbat.new(true, true, FormatType.Html)
   for (const name of BUILTIN_CONSTANT_NAMES) {
     try {
-      const result = numbat.interpret(name)
+      const result = reader.interpret(name)
       if (result.is_error) continue
       const item = document.createElement('div')
       item.className = 'var-item'
@@ -942,7 +1018,7 @@ function buildBuiltinConstantsSection(): void {
       nameEl.textContent = name
       const valueEl = document.createElement('span')
       valueEl.className = 'var-value'
-      valueEl.innerHTML = result.output
+      valueEl.innerHTML = sanitizeNumbatHtml(result.output)
       item.appendChild(nameEl)
       item.appendChild(valueEl)
       body.appendChild(item)
@@ -950,6 +1026,7 @@ function buildBuiltinConstantsSection(): void {
       // skip
     }
   }
+  reader.free()
 
   container.appendChild(btn)
   container.appendChild(body)
@@ -1014,7 +1091,7 @@ function buildCurrencyChips(xml: string): void {
     const chip = document.createElement('button')
     chip.type = 'button'
     chip.className = 'unit-chip currency-chip'
-    chip.addEventListener('click', () => { insertIntoInput(code); hidePopup('currencies-popup') })
+    chip.addEventListener('click', () => { hidePopup('currencies-popup'); insertIntoInput(code) })
 
     const symbolEl = document.createElement('span')
     symbolEl.className = 'chip-symbol'
@@ -1039,6 +1116,13 @@ async function fetchExchangeRates(): Promise<void> {
   try {
     const response = await fetch('/ecb-rates.xml')
     if (!response.ok) throw new Error(`HTTP ${response.status}`)
+
+    // The service worker does not control the first visit: fill its cache here,
+    // so that currencies also work when the next visit is offline
+    if ('caches' in window && !navigator.serviceWorker?.controller) {
+      const copy = response.clone()
+      void caches.open('exchange-rates').then(c => c.put('/ecb-rates.xml', copy)).catch(() => {})
+    }
 
     exchangeRatesXml = await response.text()
     applyExchangeRates()
@@ -1066,6 +1150,7 @@ function doReset(): void {
   updateVariables()
   updateFunctions()
   document.getElementById('scripts-list')!.innerHTML = '<p class="no-vars">No scripts loaded</p>'
+  storeOrDiscardCurrentSession()
   currentSession = createSession()
   saveCurrentSession()
   renderTabBar()
@@ -1143,6 +1228,9 @@ async function main(): Promise<void> {
   // Key sets only touch the page and storage, so they work while Numbat loads
   setupKeysets()
 
+  // Until the app is ready, Enter must not submit the form and reload the page
+  form.addEventListener('submit', e => e.preventDefault())
+
   const initMsg = document.createElement('div')
   initMsg.className = 'entry init-msg'
   initMsg.textContent = 'Loading…'
@@ -1162,7 +1250,14 @@ async function main(): Promise<void> {
   buildBuiltinConstantsSection()
 
   // Fetch rates before replaying sessions so currency expressions don't error on reload
-  await fetchExchangeRates()
+  // (but do not let a stalled connection stop the app from starting)
+  let started = false
+  const rates = fetchExchangeRates().then(() => {
+    // Late rates: run the session again, now with currencies
+    if (started && exchangeRatesXml && currentSession.inputs.length > 0) void replaySession(currentSession.id)
+  })
+  await Promise.race([rates, new Promise(resolve => setTimeout(resolve, 5000))])
+  started = true
 
   // Load the most recent session, or start fresh
   const existing = loadSessions()
@@ -1198,8 +1293,8 @@ async function main(): Promise<void> {
       const text = await file.text()
       const out = numbat.interpret(text)
       if (!out.is_error) {
-        const fnMatches  = [...text.matchAll(/^fn\s+([a-zA-Z_][a-zA-Z0-9_]*)\s*(\([^)]*\))/gm)]
-        const letMatches = [...text.matchAll(/^let\s+([a-zA-Z_][a-zA-Z0-9_]*)/gm)]
+        const fnMatches  = [...text.matchAll(FN_PATTERN_ALL)]
+        const letMatches = [...text.matchAll(LET_PATTERN_ALL)]
         for (const m of fnMatches)  functions.set(m[1], m[2])
         for (const m of letMatches) variables.add(m[1])
         currentSession.inputs.push(text)
@@ -1274,7 +1369,10 @@ async function main(): Promise<void> {
   })
 
   document.addEventListener('keydown', (e: KeyboardEvent) => {
-    if (e.key === 'Escape') { hideConfirmPopup(); hideInfoPopup(); hidePopup('about-popup'); hidePopup('units-popup'); hidePopup('dimensions-popup'); hidePopup('functions-popup'); hidePopup('currencies-popup'); hidePopup('scripts-popup') }
+    if (e.key === 'Escape') {
+      if (openPopups.length === 0) closeMobileSidebar()
+      hideConfirmPopup(); hideInfoPopup(); hidePopup('about-popup'); hidePopup('units-popup'); hidePopup('dimensions-popup'); hidePopup('functions-popup'); hidePopup('currencies-popup'); hidePopup('scripts-popup')
+    }
     if (e.key === 'Tab' && openPopups.length > 0) {
       const topId = openPopups[openPopups.length - 1]
       trapFocus(e, document.getElementById(topId)!)
@@ -1336,7 +1434,7 @@ async function main(): Promise<void> {
 
   // Input history navigation via arrow keys
   input.addEventListener('keydown', (e: KeyboardEvent) => {
-    const inputs = currentSession.inputs
+    const inputs = historyInputs()
     if (e.key === 'ArrowUp') {
       if (inputs.length === 0) return
       e.preventDefault()
@@ -1352,14 +1450,13 @@ async function main(): Promise<void> {
         ? historyDraft
         : inputs[inputs.length - 1 - historyIndex]
       input.setSelectionRange(input.value.length, input.value.length)
-    } else {
-      historyIndex = -1
     }
   })
+  input.addEventListener('input', () => { historyIndex = -1 })
 
   // History navigation buttons (for mobile)
   document.getElementById('history-prev')!.addEventListener('click', () => {
-    const inputs = currentSession.inputs
+    const inputs = historyInputs()
     if (inputs.length === 0) return
     if (historyIndex === -1) historyDraft = input.value
     historyIndex = Math.min(historyIndex + 1, inputs.length - 1)
@@ -1370,10 +1467,11 @@ async function main(): Promise<void> {
 
   document.getElementById('history-next')!.addEventListener('click', () => {
     if (historyIndex === -1) return
+    const inputs = historyInputs()
     historyIndex--
     input.value = historyIndex === -1
       ? historyDraft
-      : currentSession.inputs[currentSession.inputs.length - 1 - historyIndex]
+      : inputs[inputs.length - 1 - historyIndex]
     input.focus()
     input.setSelectionRange(input.value.length, input.value.length)
   })
@@ -1405,11 +1503,12 @@ async function main(): Promise<void> {
         currentSession.inputs.push(query)
         saveCurrentSession()
       } else {
+        const interpreterOutput = numbat.interpret(query)
+        // Save only after Numbat returns: an input that stops it (endless
+        // recursion) would otherwise stop it again on every reload
         currentSession.inputs.push(query)
         saveCurrentSession()
-
-        const interpreterOutput = numbat.interpret(query)
-        result  = interpreterOutput.output
+        result  = sanitizeNumbatHtml(interpreterOutput.output)
         isError = interpreterOutput.is_error
 
         if (!isError) {
@@ -1420,7 +1519,7 @@ async function main(): Promise<void> {
         }
       }
     } catch (err) {
-      result  = escapeHtml(err instanceof Error ? err.message : String(err))
+      result  = describeCrash(err)
       isError = true
     }
 
@@ -1451,8 +1550,12 @@ const updateSW = registerSW({
 aboutCheckBtn.addEventListener('click', async () => {
   aboutCheckBtn.textContent = 'Checking…'
   aboutCheckBtn.disabled = true
-  const reg = await navigator.serviceWorker.getRegistration()
-  await reg?.update()
+  try {
+    const reg = await navigator.serviceWorker.getRegistration()
+    await reg?.update()
+  } catch {
+    // Offline, or the server is unavailable: allow another try
+  }
   if (!updateAvailable) {
     aboutCheckBtn.textContent = 'Check for update'
     aboutCheckBtn.disabled = false

@@ -162,6 +162,7 @@ body {
   font-family: var(--font-mono);
   color: var(--query-color);
   font-size: var(--text-ui);
+  overflow-wrap: anywhere;
   cursor: pointer;
 }
 
@@ -1204,7 +1205,6 @@ aside#variables.collapsed {
   font-family: var(--font-mono);
   font-size: var(--text-xs);
   line-height: 1;
-  opacity: 0.6;
 }
 
 /* ── Currencies status ─────────────────────────────────────────────────────── */
@@ -1595,4 +1595,35 @@ aside#variables.collapsed {
 
 #builtin-constants-section.open .section-body {
   display: block;
+}
+
+/* Narrow phones: keep the key set tabs, clear and reset inside the screen */
+@media (max-width: 389px) {
+  #shortcuts {
+    gap: var(--sp-1);
+  }
+
+  #keyset-tabs {
+    gap: var(--sp-2);
+  }
+
+  #shortcuts #clear-btn,
+  #shortcuts #reset-btn {
+    padding-inline: 0.35rem;
+  }
+}
+
+@media (max-width: 349px) {
+  #shortcuts {
+    flex-wrap: wrap;
+  }
+
+  #keyset-tabs {
+    flex: 1 0 100%;
+    justify-content: space-between;
+  }
+
+  #shortcuts #clear-btn {
+    margin-left: auto;
+  }
 }

@@ -7,8 +7,6 @@ dist/
 
 # Generated at build time
 public/ecb-rates.xml
-public/icon-192.png
-public/icon-512.png
 
 # Playwright
 test-results/

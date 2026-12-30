@@ -7,23 +7,23 @@ A web-based calculator interface for [Numbat](https://numbat.dev/), a statically
 ## Development
 
 ```bash
-# Fetch required dependencies and build icon files
-npm run prebuild
+# Install dependencies (needs Node.js 22.12 or later)
+npm ci
 
 # Install test dependencies
 npm run test:install
 
-# Run clean build
+# Run clean build (first downloads the Numbat WASM and the ECB rates)
 npm run clean && npm run build
 
 # Run development preview server (does not live reload)
 npm run dev
 
-# Run tests (requires preview server to be running)
+# Run tests (builds and starts the preview server, unless one is running)
 npm run test
 
 # Deploy build to GitHub Pages
-npm run clean && npm run build && npm run deploy
+npm run clean && npm run deploy
 ```
 
 ## Project structure
